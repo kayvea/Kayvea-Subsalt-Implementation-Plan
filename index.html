@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kayvea × Subsalt — Use Case Implementation Process</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #1A2B4A;
+    --teal:   #00B4A6;
+    --teal2:  #007F75;
+    --slate:  #3B5280;
+    --sky:    #EAF4FB;
+    --mint:   #E6F9F7;
+    --cream:  #F8F9FB;
+    --mid:    #64748B;
+    --light:  #CBD5E1;
+    --white:  #FFFFFF;
+    --amber:  #F59E0B;
+    --amber-pale: #FFFBEB;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    padding: 0;
+    margin: 0;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 56px 40px 72px;
+  }
+
+  /* ── HEADER ── */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--teal2);
+    margin-bottom: 16px;
+  }
+  .kicker-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+
+  h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  h1 em { font-style: normal; color: var(--teal); }
+
+  .subtitle {
+    font-size: 16px;
+    color: var(--mid);
+    line-height: 1.6;
+    max-width: 580px;
+    margin-bottom: 48px;
+    font-weight: 400;
+  }
+
+  /* ── JOURNEY BAR ── */
+  .journey {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 56px;
+    background: var(--navy);
+    border-radius: 14px;
+    padding: 18px 28px;
+    overflow: hidden;
+  }
+  .journey-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+  }
+  .journey-step + .journey-step::before {
+    content: '→';
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--teal);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .j-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    display: block;
+    margin-bottom: 3px;
+  }
+  .j-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  /* ── PRINCIPLE CARDS ── */
+  .principles {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 56px;
+  }
+  .principle-card {
+    background: var(--white);
+    border: 1.5px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .principle-card.accent { border-color: var(--teal); background: var(--mint); }
+  .pc-icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    background: var(--sky);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    margin-bottom: 12px;
+  }
+  .principle-card.accent .pc-icon { background: rgba(0,180,166,0.15); }
+  .pc-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 5px;
+  }
+  .pc-body {
+    font-size: 12px;
+    color: var(--mid);
+    line-height: 1.55;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal2);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--light);
+  }
+
+  /* ── PHASE CARDS ── */
+  .phases { display: flex; flex-direction: column; gap: 0; margin-bottom: 56px; }
+
+  .phase-row {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 0;
+    position: relative;
+  }
+  .phase-row:not(:last-child) .phase-spine::after {
+    content: '';
+    position: absolute;
+    left: 35px;
+    top: 72px;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--teal), #E2E8F0);
+    z-index: 0;
+  }
+
+  .phase-spine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 16px;
+    position: relative;
+  }
+  .phase-num {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--white);
+    flex-shrink: 0;
+    z-index: 1;
+    position: relative;
+  }
+
+  .phase-content {
+    padding: 16px 0 32px 20px;
+  }
+  .phase-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+  .phase-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .phase-desc {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.6;
+    margin-bottom: 14px;
+    max-width: 560px;
+  }
+  .phase-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .phase-item {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 20px;
+    border: 1.5px solid;
+  }
+
+  /* Phase colors */
+  .p1 .phase-num { background: #3B8BD4; }
+  .p1 .phase-tag { background: #EBF4FF; color: #1A5FA8; }
+  .p1 .phase-item { background: #EBF4FF; border-color: #B5D4F4; color: #185FA5; }
+
+  .p2 .phase-num { background: #00B4A6; }
+  .p2 .phase-tag { background: var(--mint); color: var(--teal2); }
+  .p2 .phase-item { background: var(--mint); border-color: #99E6E0; color: var(--teal2); }
+
+  .p3 .phase-num { background: #7C6ED4; }
+  .p3 .phase-tag { background: #F0EEFF; color: #5548B0; }
+  .p3 .phase-item { background: #F0EEFF; border-color: #D0C8F4; color: #5548B0; }
+
+  .p4 .phase-num { background: #E07B2A; }
+  .p4 .phase-tag { background: #FEF3E8; color: #B05C1A; }
+  .p4 .phase-item { background: #FEF3E8; border-color: #F8C898; color: #B05C1A; }
+
+  .p5 .phase-num { background: #2A9E5C; }
+  .p5 .phase-tag { background: #EDFAF4; color: #1A7244; }
+  .p5 .phase-item { background: #EDFAF4; border-color: #9EECC4; color: #1A7244; }
+
+  /* ── RESISTANCE GRID ── */
+  .resistance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 56px;
+  }
+  .r-card {
+    background: var(--white);
+    border: 1.5px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .r-num {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--white);
+    flex-shrink: 0;
+  }
+  .r-title { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .r-signal { font-size: 12px; color: var(--mid); font-style: italic; margin-bottom: 6px; line-height: 1.5; }
+  .r-response { font-size: 12px; color: var(--navy); font-weight: 500; line-height: 1.5; }
+
+  /* ── KPI ROW ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 56px;
+  }
+  .kpi-card {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .kpi-icon { font-size: 22px; margin-bottom: 8px; }
+  .kpi-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--teal); margin-bottom: 4px; }
+  .kpi-value { font-size: 13px; color: rgba(255,255,255,0.82); line-height: 1.5; }
+
+  /* ── FOOTER CALLOUT ── */
+  .callout {
+    background: var(--navy);
+    border-radius: 16px;
+    padding: 32px 36px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .callout-icon {
+    width: 56px; height: 56px;
+    background: rgba(0,180,166,0.18);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .callout-text { }
+  .callout-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .callout-title em { font-style: normal; color: var(--teal); }
+  .callout-body { font-size: 13px; color: rgba(255,255,255,0.68); line-height: 1.6; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: var(--light);
+    margin: 40px 0;
+  }
+
+  .crawl-walk-run {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 56px;
+  }
+  .cwr-card {
+    flex: 1;
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cwr-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .cwr-card.crawl { background: #EBF4FF; }
+  .cwr-card.crawl::before { background: #3B8BD4; }
+  .cwr-card.walk  { background: var(--mint); }
+  .cwr-card.walk::before  { background: var(--teal); }
+  .cwr-card.run   { background: #EDFAF4; }
+  .cwr-card.run::before   { background: #2A9E5C; }
+  .cwr-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .crawl .cwr-eyebrow { color: #185FA5; }
+  .walk  .cwr-eyebrow { color: var(--teal2); }
+  .run   .cwr-eyebrow { color: #1A7244; }
+  .cwr-title { font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+  .cwr-items { list-style: none; }
+  .cwr-items li {
+    font-size: 12px; color: var(--mid); line-height: 1.5;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    display: flex; align-items: flex-start; gap: 7px;
+  }
+  .cwr-items li:last-child { border: none; }
+  .cwr-items li::before { content: '—'; opacity: 0.35; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="kicker"><span class="kicker-dot"></span> Kayvea × Subsalt</div>
+  <h1>One repeatable process.<br><em>Every use case.</em></h1>
+  <p class="subtitle">A use-case-by-use-case implementation framework. Each use case runs through the same five phases — building confidence, infrastructure, and peer ownership with every cycle.</p>
+
+  <!-- JOURNEY BAR -->
+  <div class="journey">
+    <div class="journey-step">
+      <span class="j-label">Stage 1</span>
+      <span class="j-name">Awareness</span>
+    </div>
+    <div class="journey-step">
+      <span class="j-label">Stage 2</span>
+      <span class="j-name">Trial</span>
+    </div>
+    <div class="journey-step">
+      <span class="j-label">Stage 3</span>
+      <span class="j-name">Habit</span>
+    </div>
+    <div class="journey-step">
+      <span class="j-label">Stage 4</span>
+      <span class="j-name">Ownership</span>
+    </div>
+  </div>
+
+  <!-- PRINCIPLES -->
+  <div class="section-label">How this works</div>
+  <div class="principles">
+    <div class="principle-card accent">
+      <div class="pc-icon">🔁</div>
+      <div class="pc-title">Use case as the unit</div>
+      <div class="pc-body">Don't map the whole org first. Start with one concrete use case and run it through all five phases. Use case 2 goes faster. Use case 3 is nearly self-serve.</div>
+    </div>
+    <div class="principle-card">
+      <div class="pc-icon">🧭</div>
+      <div class="pc-title">Champions over mandates</div>
+      <div class="pc-body">Executive sponsorship opens the door. Peer champions — the people who co-designed the workflow — are what sustain adoption after Kayvea and Subsalt step back.</div>
+    </div>
+    <div class="principle-card">
+      <div class="pc-icon">📐</div>
+      <div class="pc-title">Blind-friendly by design</div>
+      <div class="pc-body">The process doesn't require full org mapping. Kayvea and Subsalt operate from the use case inward — enough context to make this one thing work, without needing the whole picture first.</div>
+    </div>
+  </div>
+
+  <!-- PHASES -->
+  <div class="section-label">The five-phase process</div>
+  <div class="phases">
+
+    <div class="phase-row p1">
+      <div class="phase-spine">
+        <div class="phase-num">1</div>
+      </div>
+      <div class="phase-content">
+        <span class="phase-tag">Discover</span>
+        <div class="phase-title">Scope the use case</div>
+        <div class="phase-desc">Understand the use case from the inside out. Who are the users? What data flows in and out? What does success look like for this specific team — not the whole org.</div>
+        <div class="phase-items">
+          <span class="phase-item">Use case definition</span>
+          <span class="phase-item">User identification</span>
+          <span class="phase-item">Data model confirmed</span>
+          <span class="phase-item">Schema availability check</span>
+          <span class="phase-item">Champion nominated</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-row p2">
+      <div class="phase-spine">
+        <div class="phase-num">2</div>
+      </div>
+      <div class="phase-content">
+        <span class="phase-tag">Assure</span>
+        <div class="phase-title">Assure build configuration</div>
+        <div class="phase-desc">The data is onboarded — now verify it. Confirm what's actually available maps to what the use case needs, document any gaps, and run the first synthetic generation to validate fit. This is where mismatches surface early, not mid-flight.</div>
+        <div class="phase-items">
+          <span class="phase-item">Platform connected</span>
+          <span class="phase-item">First generation run</span>
+          <span class="phase-item">Field gap log</span>
+          <span class="phase-item">Data quality baseline</span>
+          <span class="phase-item">IT access confirmed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-row p3">
+      <div class="phase-spine">
+        <div class="phase-num">3</div>
+      </div>
+      <div class="phase-content">
+        <span class="phase-tag">Co-design</span>
+        <div class="phase-title">Design the workflow with users</div>
+        <div class="phase-desc">Bring the actual end users into the room and build the workflow with them. A starting-point artifact can help move passive resistors — give them something concrete to react to and adapt. The goal is co-authorship: the champion becomes invested in the outcome, not just a recipient of it.</div>
+        <div class="phase-items">
+          <span class="phase-item">Workflow sessions held</span>
+          <span class="phase-item">User sign-off</span>
+          <span class="phase-item">Resistance mapped</span>
+          <span class="phase-item">Training plan drafted</span>
+          <span class="phase-item">Champion activated</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-row p4">
+      <div class="phase-spine">
+        <div class="phase-num">4</div>
+      </div>
+      <div class="phase-content">
+        <span class="phase-tag">Test</span>
+        <div class="phase-title">Give users supported access</div>
+        <div class="phase-desc">Put real users on the system with Kayvea and Subsalt support standing by. The goal is a sense of ownership, not a flawless demo. Collect feedback, iterate fast, and let the champion lead the sessions where possible.</div>
+        <div class="phase-items">
+          <span class="phase-item">Pilot sessions run</span>
+          <span class="phase-item">Feedback collected</span>
+          <span class="phase-item">Iteration log</span>
+          <span class="phase-item">Champion leading</span>
+          <span class="phase-item">KPI baseline set</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-row p5">
+      <div class="phase-spine">
+        <div class="phase-num">5</div>
+      </div>
+      <div class="phase-content">
+        <span class="phase-tag">Embed</span>
+        <div class="phase-title">Hand off to peer ownership</div>
+        <div class="phase-desc">Kayvea and Subsalt step back together. The champion carries the peer-to-peer advocacy. KPIs tracked, scorecard shared with leadership, sustainability plan in place. Then the cycle restarts with the next use case — faster.</div>
+        <div class="phase-items">
+          <span class="phase-item">KPI dashboard live</span>
+          <span class="phase-item">Champion self-sufficient</span>
+          <span class="phase-item">Adoption scorecard</span>
+          <span class="phase-item">Sustainability plan</span>
+          <span class="phase-item">Next use case scoped</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CRAWL WALK RUN -->
+  <div class="section-label">Crawl · Walk · Run</div>
+  <div class="crawl-walk-run">
+    <div class="cwr-card crawl">
+      <div class="cwr-eyebrow">Use case 1</div>
+      <div class="cwr-title">Crawl</div>
+      <ul class="cwr-items">
+        <li>Heaviest Kayvea + Subsalt involvement</li>
+        <li>All five phases in full</li>
+        <li>Technical standup included</li>
+        <li>Proof of concept delivered</li>
+        <li>Champion identified & trained</li>
+      </ul>
+    </div>
+    <div class="cwr-card walk">
+      <div class="cwr-eyebrow">Use case 2–3</div>
+      <div class="cwr-title">Walk</div>
+      <ul class="cwr-items">
+        <li>Infrastructure already in place</li>
+        <li>Phases 1–2 compressed</li>
+        <li>Champion from UC1 assists</li>
+        <li>Patterns from UC1 reapplied</li>
+        <li>Faster time to Phase 4</li>
+      </ul>
+    </div>
+    <div class="cwr-card run">
+      <div class="cwr-eyebrow">Use case 4+</div>
+      <div class="cwr-title">Run</div>
+      <ul class="cwr-items">
+        <li>Mostly self-serve by client</li>
+        <li>Kayvea + Subsalt in advisory role</li>
+        <li>Peer network drives adoption</li>
+        <li>KPIs tracked automatically</li>
+        <li>New use cases pull themselves in</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RESISTANCE -->
+  <div class="section-label">Recognizing & handling resistance</div>
+  <div class="resistance-grid">
+    <div class="r-card">
+      <div class="r-num" style="background:#5548B0">01</div>
+      <div>
+        <div class="r-title">Passive resistance</div>
+        <div class="r-signal">"I'll get to it later."</div>
+        <div class="r-response">Champion accountability + structured check-ins. Make the first step small enough to do today.</div>
+      </div>
+    </div>
+    <div class="r-card">
+      <div class="r-num" style="background:#3B8BD4">02</div>
+      <div>
+        <div class="r-title">Skill resistance</div>
+        <div class="r-signal">"I'm not technical enough."</div>
+        <div class="r-response">UX walkthroughs, peer-led demos, workflow simplification. Remove the technical ceiling.</div>
+      </div>
+    </div>
+    <div class="r-card">
+      <div class="r-num" style="background:#00B4A6">03</div>
+      <div>
+        <div class="r-title">Identity resistance</div>
+        <div class="r-signal">"This replaces what I'm good at."</div>
+        <div class="r-response">Co-design in Phase 3. When the user helps build the workflow, their identity is attached to its success.</div>
+      </div>
+    </div>
+    <div class="r-card">
+      <div class="r-num" style="background:#B05C1A">04</div>
+      <div>
+        <div class="r-title">Political resistance</div>
+        <div class="r-signal">"This reduces my control."</div>
+        <div class="r-response">Involve data owners in Phase 2. Make them co-owners of the infrastructure, not bystanders to it.</div>
+      </div>
+    </div>
+    <div class="r-card" style="grid-column: 1 / -1; background: var(--amber-pale); border-color: #FDE68A;">
+      <div class="r-num" style="background:#E07B2A">05</div>
+      <div>
+        <div class="r-title">Fidelity skepticism <span style="font-size:11px;font-weight:500;color:var(--mid);margin-left:6px">— especially relevant in research & clinical AI contexts</span></div>
+        <div class="r-signal">"Synthetic data isn't real enough to trust."</div>
+        <div class="r-response">Don't counter the skeptic — recruit them. Work with the Subsalt team to co-strategize a validation approach tailored to this use case. Their rigor becomes an asset to the implementation, not a blocker.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="section-label">What we track</div>
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-label">Engagement</div>
+      <div class="kpi-value">Monthly active log-ins per licensed user. Target ≥80% within 60 days of go-live.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📬</div>
+      <div class="kpi-label">Usage depth</div>
+      <div class="kpi-value">Requests submitted via platform vs. manual. Target ≥70% through platform by Phase 5.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🏁</div>
+      <div class="kpi-label">Business impact</div>
+      <div class="kpi-value">Time saved on data request fulfillment. Baseline in Phase 2, delta measured in Phase 5.</div>
+    </div>
+  </div>
+
+  <!-- CALLOUT -->
+  <div class="callout">
+    <div class="callout-icon">⚡</div>
+    <div class="callout-text">
+      <div class="callout-title">Scrappiness enables early momentum. <em>Relationships earn the right to keep moving.</em></div>
+      <div class="callout-body">Large firms wait for perfect conditions. Kayvea builds relationships fast enough to move before the org is ready — operating from the use case inward alongside Subsalt, securing early wins that no amount of planning can manufacture. The process then carries that momentum forward so scrappiness compounds into scale instead of chaos.</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
